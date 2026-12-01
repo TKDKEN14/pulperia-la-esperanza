@@ -34,11 +34,13 @@ def ejecutar(sql, datos=None):
 
 
 def crear_tablas_si_faltan():
-    """Si la base está vacía, crea las tablas con el script SQL (partes 2 y 3)."""
+    """Si la base está vacía, crea las tablas con el script SQL."""
     if consultar("SELECT name FROM sys.tables WHERE name = 'categoria'"):
         return
     ruta = os.path.join(os.path.dirname(__file__), "sql", "pulperia_la_esperanza.sql")
     with open(ruta, encoding="utf-8") as archivo:
-        script = archivo.read()
-    tablas_y_datos = script.split("-- 2. CREAR LAS 12 TABLAS")[1].split("-- 4. CONSULTAS")[0]
-    ejecutar(tablas_y_datos.replace("\nGO\n", "\n"))
+        script = archivo.read().replace("\r\n", "\n")
+    # El script tiene 4 bloques separados por GO:
+    # CREATE DATABASE, USE, las tablas con sus datos, y las consultas.
+    tablas_y_datos = script.split("\nGO\n")[2]
+    ejecutar(tablas_y_datos)
