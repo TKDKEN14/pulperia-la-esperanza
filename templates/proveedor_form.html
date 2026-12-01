@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, alerta_error %}
+{% set titulo = 'Editar proveedor' if form.id else 'Nuevo proveedor' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ titulo }}</h1></div>
+  <div class="acciones"><a class="boton secundario" href="{{ url_for('proveedores.lista') }}">{{ icono('arrow-left') }}Volver a proveedores</a></div>
+</div>
+<form class="panel formulario" method="post" action="{{ url_for('proveedores.guardar') }}">
+  {{ alerta_error(error) }}
+  <input type="hidden" name="id" value="{{ form.id }}">
+  <label class="campo"><span>Nombre</span><input name="nombre" value="{{ form.nombre }}" maxlength="100" required></label>
+  <div class="dos">
+    <label class="campo"><span>Teléfono <small>(8 dígitos, opcional)</small></span><input name="telefono" value="{{ form.telefono }}" maxlength="15" inputmode="numeric"></label>
+    <label class="campo"><span>Estado</span>
+      <select name="estado">{% for e in ['Activo', 'Inactivo'] %}<option {% if e == form.estado %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label class="campo"><span>Dirección <small>(opcional)</small></span><input name="direccion" value="{{ form.direccion }}" maxlength="150"></label>
+  <fieldset class="casillas">
+    <legend>Categorías que surte</legend>
+    {% for c in categorias %}
+    <label class="casilla"><input type="checkbox" name="categorias" value="{{ c.id }}" {% if c.marcada %}checked{% endif %}>{{ c.nombre }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="ayuda">SQL Server revisa el teléfono con una restricción CHECK: tienen que ser 8 dígitos.</p>
+  <button class="boton" type="submit">{{ icono('check') }}Guardar proveedor</button>
+</form>
+{% endblock %}

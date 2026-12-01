@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, alerta_error %}
+{% block titulo %}Categorías{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Categorías</h1>
+    <p>Tipos de producto. Una categoría con productos no se puede eliminar: la llave foránea de SQL Server no lo permite.</p>
+  </div>
+</div>
+<div class="columnas angosta">
+  <form class="panel" method="post" action="{{ url_for('categorias.guardar') }}">
+    <h2>{{ 'Editar categoría' if form.id_categoria else 'Nueva categoría' }}</h2>
+    {{ alerta_error(error) }}
+    <input type="hidden" name="id" value="{{ form.id_categoria }}">
+    <label class="campo"><span>Nombre</span><input name="nombre" value="{{ form.nombre }}" maxlength="50" required></label>
+    <label class="campo"><span>Descripción <small>(opcional)</small></span><input name="descripcion" value="{{ form.descripcion }}" maxlength="150"></label>
+    <div class="acciones">
+      <button class="boton" type="submit">{{ icono('check') }}Guardar categoría</button>
+      {% if form.id_categoria %}<a class="boton secundario" href="{{ url_for('categorias.lista') }}">Cancelar</a>{% endif %}
+    </div>
+  </form>
+  <section class="panel">
+    <div class="desplazable">
+    <table class="tabla">
+      <thead><tr><th>Nombre</th><th>Descripción</th><th class="num">Productos</th><th></th></tr></thead>
+      <tbody>
+      {% for c in categorias %}
+        <tr>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.descripcion }}</td>
+          <td class="num">{{ c.productos }}</td>
+          <td class="fin">
+            <a href="{{ url_for('categorias.lista', editar=c.id_categoria) }}">Editar</a>
+            <form method="post" action="{{ url_for('categorias.eliminar') }}" style="display:inline;margin-left:12px" data-confirmar="¿Eliminar la categoría {{ c.nombre }}?">
+              <input type="hidden" name="id" value="{{ c.id_categoria }}">
+              <button class="enlace peligro" type="submit">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

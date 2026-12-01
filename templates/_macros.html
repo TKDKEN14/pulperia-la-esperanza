@@ -1,0 +1,15 @@
+{% macro icono(nombre) -%}
+<svg class="icono" aria-hidden="true"><use href="{{ url_for('static', filename='iconos.svg') }}#{{ nombre }}"></use></svg>
+{%- endmacro %}
+
+{% macro estado(valor) -%}
+<span class="chapa {{ 'activo' if valor == 'Activo' else '' }}">{{ valor }}</span>
+{%- endmacro %}
+
+{% macro filtro(tabla, texto='Buscar en la tabla') -%}
+<label class="filtro">{{ icono('search') }}<input type="search" data-filtrar="{{ tabla }}" placeholder="{{ texto }}" aria-label="{{ texto }}"></label>
+{%- endmacro %}
+
+{% macro alerta_error(error) -%}
+{% if error %}<div class="alerta error" role="alert">{{ icono('circle-alert') }}<div>{{ error }}</div></div>{% endif %}
+{%- endmacro %}

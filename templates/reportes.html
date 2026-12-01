@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Reportes</h1>
+    <p>Las mismas 8 consultas del final del script SQL, ejecutadas en vivo contra SQL Server.</p>
+  </div>
+</div>
+<div class="reportes">
+  <nav class="panel lista-reportes" aria-label="Reportes">
+    {% for r in reportes %}
+    <a href="{{ url_for('reportes.ver', n=r.numero) }}" {% if r.numero == reporte.numero %}class="activo" aria-current="page"{% endif %}><span>{{ r.numero }}</span>{{ r.nombre }}</a>
+    {% endfor %}
+  </nav>
+  <section class="panel">
+    <h2 style="font-size:22px;margin:0 0 4px">{{ reporte.nombre }}</h2>
+    <p class="ayuda" style="margin:0 0 16px">{{ reporte.descripcion }}</p>
+
+    {% if reporte.pide_venta %}
+    <form method="get" action="{{ url_for('reportes.ver') }}" style="max-width:520px">
+      <input type="hidden" name="n" value="7">
+      <label class="campo"><span>Venta</span>
+        <select name="venta" onchange="this.form.submit()">
+          {% for v in ventas %}<option value="{{ v.id_venta }}" {% if v.id_venta == venta %}selected{% endif %}>Venta #{{ v.id_venta }}, {{ v.fecha_hora|fecha_hora }}, {{ v.cliente }}, {{ v.total|lempiras }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button class="boton secundario">Ver</button></noscript>
+    </form>
+    {% endif %}
+
+    {% if grafico %}
+    <div class="grafico" data-grafico="{{ grafico.tipo }}" data-dinero="{{ '0' if grafico.entero else '1' }}" aria-label="{{ grafico.titulo }}" style="margin-bottom:18px">
+      <script type="application/json">{{ grafico.datos|tojson }}</script>
+    </div>
+    {% endif %}
+
+    {% if tabla %}
+    <div class="desplazable">
+    <table class="tabla">
+      <thead><tr>{% for _c, titulo, tipo in reporte.columnas %}<th {% if tipo in ['dinero', 'entero'] %}class="num"{% endif %}>{{ titulo }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for fila in tabla %}<tr>{% for celda in fila %}<td {% if celda.numero %}class="num"{% endif %}>{{ celda.texto }}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+      {% if total %}<tfoot><tr>{% for celda in total %}<td {% if celda.numero %}class="num"{% endif %}>{{ celda.texto }}</td>{% endfor %}</tr></tfoot>{% endif %}
+    </table>
+    </div>
+    {% else %}
+    <p class="vacio">La consulta no devolvió registros.</p>
+    {% endif %}
+
+    <details class="sql">
+      <summary>Ver la consulta SQL</summary>
+      <pre><code>{{ reporte.sql|replace('%(venta)s', '@venta') }}</code></pre>
+      {% if reporte.pide_venta %}<p class="ayuda">@venta = {{ venta }}</p>{% endif %}
+    </details>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/graficos.js') }}"></script>{% endblock %}

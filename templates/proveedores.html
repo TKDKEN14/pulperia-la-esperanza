@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, filtro, estado %}
+{% block titulo %}Proveedores{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Proveedores</h1>
+    <p>Las categorías que surte cada proveedor se guardan en la tabla <code>proveedor_categoria</code>.</p>
+  </div>
+  <div class="acciones"><a class="boton" href="{{ url_for('proveedores.nuevo') }}">{{ icono('plus') }}Nuevo proveedor</a></div>
+</div>
+<section class="panel">
+  {{ filtro('#tabla-proveedores', 'Buscar proveedor') }}
+  <div class="desplazable">
+  <table class="tabla" id="tabla-proveedores">
+    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th>Surte</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in proveedores %}
+      <tr>
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.telefono }}</td>
+        <td>{{ p.direccion }}</td>
+        <td>{{ p.categorias|join(', ') if p.categorias else 'Ninguna categoría' }}</td>
+        <td>{{ estado(p.estado) }}</td>
+        <td class="fin"><a href="{{ url_for('proveedores.editar', id_proveedor=p.id_proveedor) }}">Editar</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

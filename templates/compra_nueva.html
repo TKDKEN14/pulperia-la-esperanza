@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nueva compra{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Nueva compra</h1>
+    <p>Elija el proveedor: solo aparecen los productos de las categorías que surte (tabla <code>proveedor_categoria</code>).</p>
+  </div>
+  <div class="acciones"><a class="boton secundario" href="{{ url_for('compras.lista') }}">Ver compras</a></div>
+</div>
+
+<div class="caja" id="compra" data-url="{{ url_for('compras.registrar') }}">
+  <script type="application/json" id="datos-compra">{{ datos|tojson }}</script>
+
+  <section class="estantes" aria-label="Productos del proveedor">
+    <div class="dos">
+      <label class="campo"><span>Proveedor</span>
+        <select id="proveedor" class="control">
+          <option value="">Elija un proveedor</option>
+          {% for p in datos.proveedores %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="campo"><span>Fecha de la compra</span>
+        <input id="fecha" type="date" class="control" value="{{ datos.hoy }}" max="{{ datos.hoy }}">
+      </label>
+    </div>
+    <div class="etiquetas" id="etiquetas"></div>
+    <p class="vacio" id="aviso-proveedor">Elija un proveedor para ver sus productos.</p>
+  </section>
+
+  <aside class="cuenta" aria-label="Detalle de la compra">
+    <div class="cuenta-cabeza"><h2>Lo que entró</h2><span id="cantidad-articulos">0 productos</span></div>
+    <div class="cuenta-cuerpo">
+      <ul class="lineas" id="lineas"></ul>
+      <p class="cuenta-vacia" id="cuenta-vacia">Toque un producto para agregarlo. Puede cambiar la cantidad y el precio de compra.</p>
+      <div class="total"><span>Total</span><output id="total">L 0.00</output></div>
+      <div class="alerta error" id="error-compra" role="alert" hidden></div>
+      <button class="boton ancho" type="button" id="registrar">{{ icono('check') }}Registrar compra</button>
+      <p class="regla-bd">Al guardar, el trigger <code>trg_compra_suma_existencia</code> sube la existencia y <code>trg_compra_solo_admin</code> revisa que quien registra sea Administrador.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/compra.js') }}"></script>{% endblock %}

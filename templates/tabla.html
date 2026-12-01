@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>{{ 'Vista' if es_vista else 'Tabla' }} {{ nombre }}</h1>
+    <p>Datos leídos directamente de SQL Server (hasta 200 registros).</p>
+  </div>
+  <div class="acciones"><a class="boton secundario" href="{{ url_for('tablas.resumen') }}">{{ icono('arrow-left') }}Volver a la base de datos</a></div>
+</div>
+<div class="columnas angosta">
+  <section class="panel">
+    <h2>Estructura</h2>
+    <table class="tabla compacta">
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th></tr></thead>
+      <tbody>{% for c in estructura %}<tr><td><code>{{ c.campo }}</code></td><td>{{ c.tipo }}</td><td>{{ 'Sí' if c.nulo == 'YES' else 'No' }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Registros ({{ filas|length }})</h2>
+    {% if filas %}
+    <div class="desplazable">
+    <table class="tabla compacta">
+      <thead><tr>{% for c in columnas %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for fila in filas %}<tr>{% for v in fila %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}<p class="vacio">No hay registros.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

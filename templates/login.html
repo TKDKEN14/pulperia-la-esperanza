@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import alerta_error %}
+{% block titulo %}Entrar{% endblock %}
+{% block cuerpo %}
+<div class="entrada">
+  <section class="fachada" aria-label="Pulpería La Esperanza">
+    <div class="rotulo-grande"><small>Pulpería</small><strong>La<br>Esperanza</strong></div>
+    <p>Sistema de control de inventario y ventas: la caja, las compras, el cuaderno de fiados y los reportes, todo guardado en SQL Server.</p>
+  </section>
+  <form class="formulario-entrada" method="post" action="{{ url_for('sesion.login') }}">
+    <h1>Entrar</h1>
+    {{ alerta_error(error) }}
+    <label class="campo"><span>Usuario</span>
+      <input name="usuario" value="{{ usuario or '' }}" autocomplete="username" required autofocus>
+    </label>
+    <label class="campo"><span>Contraseña</span>
+      <input name="clave" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="boton ancho" type="submit">Entrar</button>
+    <div class="prueba">
+      <p>Usuarios de prueba:</p>
+      <p><b>mlopez</b> / admin123 (Administrador)</p>
+      <p><b>cmartinez</b> / venta123 (Dependiente)</p>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% set es_venta = tipo == 'venta' %}
+{% set numero = doc.id_venta if es_venta else doc.id_compra %}
+{% block titulo %}{{ 'Venta' if es_venta else 'Compra' }} #{{ numero }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ 'Venta' if es_venta else 'Compra' }} #{{ numero }}</h1></div>
+  <div class="acciones">
+    <button class="boton secundario" type="button" onclick="window.print()">{{ icono('printer') }}Imprimir</button>
+    {% if es_venta %}
+    <a class="boton secundario" href="{{ url_for('ventas.lista') }}">Ver ventas</a>
+    <a class="boton" href="{{ url_for('ventas.caja') }}">{{ icono('shopping-cart') }}Nueva venta</a>
+    {% else %}
+    <a class="boton secundario" href="{{ url_for('compras.lista') }}">Ver compras</a>
+    <a class="boton" href="{{ url_for('compras.nueva') }}">{{ icono('truck') }}Nueva compra</a>
+    {% endif %}
+  </div>
+</div>
+<section class="panel comprobante">
+  <div class="comprobante-cabeza">
+    <div>
+      <h2>Pulpería La Esperanza</h2>
+      <p>Comprobante de {{ 'venta' if es_venta else 'compra' }}</p>
+    </div>
+    <div class="derecha">
+      <b>N° {{ numero }}</b>
+      <p>{{ (doc.fecha_hora|fecha_hora) if es_venta else (doc.fecha|fecha) }}</p>
+    </div>
+  </div>
+  <div class="datos-doc">
+    {% if es_venta %}
+    <div><span>Cliente</span><b>{{ doc.cliente }}</b></div>
+    <div><span>Método de pago</span><b>{{ doc.metodo_pago }}</b></div>
+    <div><span>Atendió</span><b>{{ doc.registrada_por }}</b></div>
+    {% else %}
+    <div><span>Proveedor</span><b>{{ doc.proveedor }}</b></div>
+    <div><span>Registrada por</span><b>{{ doc.registrada_por }}</b></div>
+    {% endif %}
+  </div>
+  <table class="tabla">
+    <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+    {% for l in lineas %}
+      <tr><td>{{ l.nombre }} <span class="ayuda">({{ l.unidad_medida }})</span></td><td class="num">{{ l.cantidad }}</td>
+          <td class="num">{{ l.precio_unitario|lempiras }}</td><td class="num">{{ l.subtotal|lempiras }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3" class="num">Total</td><td class="num total-doc">{{ doc.total|lempiras }}</td></tr></tfoot>
+  </table>
+  <p class="ayuda">El subtotal y el total no se guardan en la base: se calculan con la vista <code>{{ 'vista_ventas' if es_venta else 'vista_compras' }}</code>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+# Blueprint de Render: crea el servicio web de la Pulpería La Esperanza.
+# La contraseña de la base de datos NO va aquí: Render la pide al crear el servicio
+# (variable CADENA_CONEXION, la cadena ADO.NET que da Azure SQL).
+services:
+  - type: web
+    name: pulperia-la-esperanza
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --preload --workers 2 --threads 4 --timeout 120 --no-control-socket --bind 0.0.0.0:$PORT
+    healthCheckPath: /estado
+    envVars:
+      - key: CADENA_CONEXION
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

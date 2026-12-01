@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Hoy, {{ hoy|fecha_larga }}</h1>
+    <p>Los números de esta página salen en vivo de las vistas de SQL Server.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton" href="{{ url_for('ventas.caja') }}">{{ icono('shopping-cart') }}Nueva venta</a>
+    <a class="boton secundario" href="{{ url_for('abonos.cuaderno') }}">{{ icono('hand-coins') }}Registrar abono</a>
+    {% if es_admin %}<a class="boton secundario" href="{{ url_for('compras.nueva') }}">{{ icono('truck') }}Registrar compra</a>{% endif %}
+  </div>
+</div>
+
+<section class="cifras" aria-label="Resumen">
+  <div class="cifra">
+    <div class="etiqueta">Vendido hoy</div>
+    <div class="valor">{{ ventas_hoy.total|lempiras }}</div>
+    <div class="nota">{{ ventas_hoy.cantidad }} venta(s) hoy</div>
+  </div>
+  <div class="cifra">
+    <div class="etiqueta">Vendido en total</div>
+    <div class="valor">{{ ventas_todas.total|lempiras }}</div>
+    <div class="nota">{{ ventas_todas.cantidad }} ventas registradas</div>
+  </div>
+  <div class="cifra">
+    <div class="etiqueta">Fiado por cobrar</div>
+    <div class="valor">{{ fiado.total|lempiras }}</div>
+    <div class="nota">{{ fiado.clientes }} cliente(s) deben</div>
+  </div>
+  <div class="cifra {{ 'atencion' if por_reponer else '' }}">
+    <div class="etiqueta">Productos por reponer</div>
+    <div class="valor">{{ por_reponer|length }}</div>
+    <div class="nota">llegaron a su existencia mínima</div>
+  </div>
+</section>
+
+<div class="columnas">
+  <section class="panel">
+    <div class="panel-titulo"><h2>Total vendido por día</h2><a href="{{ url_for('reportes.ver', n=2) }}">Ver la tabla</a></div>
+    {% if grafico %}
+    <div class="grafico" data-grafico="columnas" data-dinero="1" aria-label="Total vendido por día">
+      <script type="application/json">{{ grafico|tojson }}</script>
+    </div>
+    {% else %}<p class="vacio">Todavía no hay ventas.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-titulo"><h2>Por reponer</h2><a href="{{ url_for('productos.lista') }}">Ver productos</a></div>
+    {% if por_reponer %}
+    <table class="tabla">
+      <thead><tr><th>Producto</th><th class="num">Quedan</th><th class="num">Mínimo</th></tr></thead>
+      <tbody>
+      {% for p in por_reponer %}
+        <tr><td>{{ p.nombre }}</td><td class="num"><span class="chapa baja">{{ p.existencia }}</span></td><td class="num">{{ p.existencia_minima }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="vacio">Todos los productos tienen existencia suficiente.</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel-titulo"><h2>Últimas ventas</h2><a href="{{ url_for('ventas.lista') }}">Ver todas</a></div>
+  {% if ultimas %}
+  <div class="desplazable">
+  <table class="tabla">
+    <thead><tr><th>Venta</th><th>Fecha y hora</th><th>Cliente</th><th>Pago</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for v in ultimas %}
+      <tr>
+        <td><a href="{{ url_for('ventas.comprobante', id_venta=v.id_venta) }}">#{{ v.id_venta }}</a></td>
+        <td>{{ v.fecha_hora|fecha_hora }}</td>
+        <td>{{ v.cliente }}</td>
+        <td><span class="chapa {{ 'credito' if v.metodo_pago == 'Crédito' else '' }}">{{ v.metodo_pago }}</span></td>
+        <td class="num">{{ v.total|lempiras }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vacio">Todavía no hay ventas. <a href="{{ url_for('ventas.caja') }}">Registre la primera</a>.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/graficos.js') }}"></script>{% endblock %}

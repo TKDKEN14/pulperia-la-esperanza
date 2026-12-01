@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, alerta_error %}
+{% set titulo = 'Editar producto' if form.id else 'Nuevo producto' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ titulo }}</h1></div>
+  <div class="acciones"><a class="boton secundario" href="{{ url_for('productos.lista') }}">{{ icono('arrow-left') }}Volver a productos</a></div>
+</div>
+<form class="panel formulario" method="post" action="{{ url_for('productos.guardar') }}">
+  {{ alerta_error(error) }}
+  <input type="hidden" name="id" value="{{ form.id }}">
+  <input type="hidden" name="existencia" value="{{ form.existencia }}">
+  <label class="campo"><span>Nombre</span><input name="nombre" value="{{ form.nombre }}" maxlength="100" required></label>
+  <div class="dos">
+    <label class="campo"><span>Categoría</span>
+      <select name="id_categoria" required>
+        <option value="">Elija una categoría</option>
+        {% for c in categorias %}<option value="{{ c.id_categoria }}" {% if c.id_categoria == form.id_categoria %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="campo"><span>Unidad de medida</span>
+      <select name="unidad">{% for u in unidades %}<option {% if u == form.unidad %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <div class="dos">
+    <label class="campo"><span>Precio de compra (L)</span><input name="precio_compra" type="number" step="0.01" value="{{ form.precio_compra }}" required inputmode="decimal"></label>
+    <label class="campo"><span>Precio de venta (L)</span><input name="precio_venta" type="number" step="0.01" value="{{ form.precio_venta }}" required inputmode="decimal"></label>
+  </div>
+  <div class="dos">
+    <label class="campo"><span>Existencia mínima</span><input name="existencia_minima" type="number" step="1" value="{{ form.existencia_minima }}" required></label>
+    <label class="campo"><span>Estado</span>
+      <select name="estado">{% for e in ['Activo', 'Inactivo'] %}<option {% if e == form.estado %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  {% if form.id %}
+  <p class="nota">Existencia actual: <b>{{ form.existencia }}</b>. Cambia sola con las compras y las ventas.</p>
+  {% else %}
+  <p class="nota">El producto empieza con existencia 0. Para que tenga existencia, registre una compra.</p>
+  {% endif %}
+  <p class="ayuda">SQL Server revisa con restricciones CHECK que los precios sean mayores que cero y que el precio de venta sea mayor que el de compra.</p>
+  <button class="boton" type="submit">{{ icono('check') }}Guardar producto</button>
+</form>
+{% endblock %}

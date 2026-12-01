@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Falta la base de datos{% endblock %}
+{% block cuerpo %}
+<div class="pagina-sola">
+  <div class="panel">
+    <h1>La aplicación todavía no se puede conectar a SQL Server</h1>
+    <div class="alerta error" role="alert">{{ icono('circle-alert') }}<div>{{ mensaje }}</div></div>
+    {% if en_la_nube %}
+    <p>Revise en Render y en Azure:</p>
+    <ol>
+      <li>Que la variable <code>CADENA_CONEXION</code> del servicio tenga la cadena ADO.NET de Azure, con la contraseña escrita (sin las llaves <code>{ }</code>).</li>
+      <li>Que el servidor de Azure SQL tenga una regla de firewall que deje entrar a Render (de <code>0.0.0.0</code> a <code>255.255.255.255</code>).</li>
+      <li>Si la base estaba pausada, espere un minuto: se despierta sola.</li>
+    </ol>
+    {% else %}
+    <p>Revise en la computadora:</p>
+    <ol>
+      <li>Que SQL Server esté encendido (servicio <b>SQL Server (SQLEXPRESS)</b>).</li>
+      <li>Que TCP/IP esté activado en SQL Server Configuration Manager y que el servicio <b>SQL Server Browser</b> esté iniciado.</li>
+      <li>Si su servidor tiene otro nombre, escriba la cadena en un archivo <code>conexion.txt</code> junto a <code>app.py</code>.</li>
+    </ol>
+    {% endif %}
+    <a class="boton" href="?reintentar=1">{{ icono('refresh-cw') }}Probar de nuevo</a>
+  </div>
+</div>
+{% endblock %}

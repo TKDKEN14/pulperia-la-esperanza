@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, filtro %}
+{% block titulo %}Compras{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Compras</h1>
+    <p>Mercadería que entró de los proveedores. El total lo calcula la vista <code>vista_compras</code>.</p>
+  </div>
+  <div class="acciones"><a class="boton" href="{{ url_for('compras.nueva') }}">{{ icono('truck') }}Nueva compra</a></div>
+</div>
+<section class="panel">
+  {% if compras %}
+  {{ filtro('#tabla-compras', 'Buscar por proveedor o número') }}
+  <div class="desplazable">
+  <table class="tabla" id="tabla-compras">
+    <thead><tr><th>Compra</th><th>Fecha</th><th>Proveedor</th><th>Registrada por</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for c in compras %}
+      <tr>
+        <td><a href="{{ url_for('compras.comprobante', id_compra=c.id_compra) }}">#{{ c.id_compra }}</a></td>
+        <td>{{ c.fecha|fecha }}</td>
+        <td>{{ c.proveedor }}</td>
+        <td>{{ c.registrada_por }}</td>
+        <td class="num">{{ c.total|lempiras }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="vacio">Todavía no hay compras.</p>{% endif %}
+</section>
+{% endblock %}

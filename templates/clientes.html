@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, filtro, estado %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Clientes</h1>
+    <p>El saldo de cada cliente no se guarda: lo calcula la vista <code>vista_saldo_clientes</code>.</p>
+  </div>
+  <div class="acciones"><a class="boton" href="{{ url_for('clientes.nuevo') }}">{{ icono('plus') }}Nuevo cliente</a></div>
+</div>
+<section class="panel">
+  {{ filtro('#tabla-clientes', 'Buscar cliente') }}
+  <div class="desplazable">
+  <table class="tabla" id="tabla-clientes">
+    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th class="num">Límite de crédito</th><th class="num">Debe</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+      <tr>
+        <td>{{ c.nombre }}</td>
+        <td>{{ c.telefono }}</td>
+        <td>{{ c.direccion }}</td>
+        <td class="num">{{ c.limite_credito|lempiras }}</td>
+        <td class="num">{% if c.saldo_pendiente > 0 %}<b>{{ c.saldo_pendiente|lempiras }}</b>{% else %}{{ c.saldo_pendiente|lempiras }}{% endif %}</td>
+        <td>{{ estado(c.estado) }}</td>
+        <td class="fin">
+          {% if c.saldo_pendiente > 0 %}<a href="{{ url_for('abonos.cuaderno', cliente=c.id_cliente) }}#formulario-abono">Abonar</a>&nbsp;&nbsp;{% endif %}
+          <a href="{{ url_for('clientes.editar', id_cliente=c.id_cliente) }}">Editar</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
