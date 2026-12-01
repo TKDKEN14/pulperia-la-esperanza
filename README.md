@@ -9,7 +9,11 @@ Página publicada: https://pulperia-esperanza.onrender.com (usuario `admin`, con
 
 | Archivo | Qué es |
 |---|---|
-| `sql/pulperia_la_esperanza.sql` | La base de datos: las 12 tablas, el usuario, las formas de pago y las consultas de los reportes. |
+| `sql/01_creacion_ddl.sql` | DDL: la base, las 12 tablas con sus restricciones, los índices, el usuario administrador y las formas de pago. |
+| `sql/02_datos_dml.sql` | DML: datos de prueba. |
+| `sql/03_consultas.sql` | 14 consultas de los reportes. |
+| `sql/04_vistas.sql` | 3 vistas. |
+| `sql/05_transacciones.sql` | Una venta como transacción con COMMIT y ROLLBACK. |
 | `app.py` | La página web en Python (Flask). Cada función es una página: ventas, compras, abonos, productos, categorías, proveedores, clientes y reportes. |
 | `bd.py` | La conexión con SQL Server. |
 | `templates/` | El HTML de cada página. |
@@ -26,7 +30,7 @@ Las 12 tablas se usan así: **usuario** para entrar; **categoria**, **producto**
 
 ## Correrla en la computadora
 
-1. Ejecutar `sql/pulperia_la_esperanza.sql` en SQL Server Management Studio (F5).
+1. Ejecutar en SQL Server Management Studio, en orden, los scripts de la carpeta `sql` (01 a 05).
 2. Instalar Python 3.12 y, en esta carpeta: `pip install -r requirements.txt`
 3. `python app.py` y abrir http://localhost:8080
 

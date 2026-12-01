@@ -37,7 +37,7 @@ def crear_tablas_si_faltan():
     """Si la base está vacía, crea las tablas con el script SQL."""
     if consultar("SELECT name FROM sys.tables WHERE name = 'categoria'"):
         return
-    ruta = os.path.join(os.path.dirname(__file__), "sql", "pulperia_la_esperanza.sql")
+    ruta = os.path.join(os.path.dirname(__file__), "sql", "01_creacion_ddl.sql")
     with open(ruta, encoding="utf-8") as archivo:
         script = archivo.read().replace("\r\n", "\n")
     # El script tiene 4 bloques separados por GO:
