@@ -12,6 +12,7 @@ Para correrla en la computadora:  python app.py
 En Render se corre con:            gunicorn app:app
 """
 import os
+import secrets
 import webbrowser
 from threading import Timer
 
@@ -25,8 +26,8 @@ from rutas import abonos, categorias, clientes, compras, inicio, productos, prov
 
 def crear_app():
     app = Flask(__name__)
-    # En Render la clave secreta viene en la variable SECRET_KEY.
-    app.secret_key = os.environ.get("SECRET_KEY", "clave-local-pulperia-la-esperanza")
+    # Clave para firmar la sesión: la variable SECRET_KEY o, si no hay, una al azar en cada arranque.
+    app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
     formato.registrar(app)
     app.teardown_appcontext(bd.cerrar_conexion)

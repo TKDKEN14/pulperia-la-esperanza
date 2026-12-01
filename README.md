@@ -55,6 +55,8 @@ No hace falta correr el script: la app crea las 12 tablas, los triggers, los dat
 2. Render pide la variable `CADENA_CONEXION`: pegar la cadena ADO.NET de Azure.
 3. *Deploy*. Cuando diga *Live*, abrir la dirección `https://pulperia-la-esperanza-xxxx.onrender.com`.
 
+La contraseña también puede ir aparte: la cadena sin `Password=...` en `CADENA_CONEXION` y la contraseña sola en la variable `CLAVE_BD`.
+
 El plan gratis de Render se duerme después de 15 minutos sin visitas y tarda cerca de un minuto en despertar. La base gratis de Azure también se pausa sola; si al entrar sale "se está despertando", esperar un minuto y recargar. Antes de presentar, abrir la página unos minutos antes.
 
 ## Correrla en la computadora (SQL Server Express)

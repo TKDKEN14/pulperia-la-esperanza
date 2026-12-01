@@ -116,7 +116,8 @@ def leer_configuracion():
         "port": puerto,
         "database": (partes.get("initial catalog") or partes.get("database") or NOMBRE_BASE).strip(),
         "user": partes.get("user id") or partes.get("uid") or partes.get("user") or None,
-        "password": partes.get("password") or partes.get("pwd") or None,
+        # La contraseña puede ir aparte, en la variable CLAVE_BD (así la cadena no lleva secretos).
+        "password": os.environ.get("CLAVE_BD") or partes.get("password") or partes.get("pwd") or None,
     }
 
 
