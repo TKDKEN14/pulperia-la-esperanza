@@ -10,6 +10,8 @@ Catedrático: José Ávila. Grupo G06:
 - Christian Eduardo Vijil Hernandez
 - Edwin Osmani Castro Galvez
 
+**Publicada en:** https://pulperia-esperanza.onrender.com (si tarda, Render la está despertando: esperar un minuto).
+
 ![Inicio](docs/inicio.png)
 
 ## Qué hace
@@ -34,30 +36,34 @@ Las contraseñas se guardan cifradas con `HASHBYTES('SHA2_256', ...)`. Los total
 | `mlopez` | `admin123` | Administrador (ve todo) |
 | `cmartinez` | `venta123` | Dependiente (vende, registra abonos y clientes) |
 
-## Publicarla en internet (Render + Azure SQL)
+## Publicarla en internet
 
-Render no tiene SQL Server, así que la base va en **Azure SQL Database**, que tiene una oferta gratis permanente (sirve con la cuenta **Azure for Students**, sin tarjeta, usando el correo de la UNAH).
+Así está publicada ahora: la página en **Render** (plan gratis, región Frankfurt) y la base en **SQL Server 2025 gratis de [MonsterASP.NET](https://www.monsterasp.net)** (Europa, sin tarjeta). Render no tiene SQL Server, por eso la base va aparte.
 
-### 1. Crear la base en Azure
+### 1. La base de datos en MonsterASP.NET
 
-1. Entrar a [aka.ms/azuresqlhub](https://aka.ms/azuresqlhub) y elegir **Start free** (o **Apply offer** en la página de crear la base).
-2. Nombre de la base: `pulperia_la_esperanza`. Crear un servidor nuevo con **autenticación SQL** (usuario y contraseña; mejor una contraseña sin punto y coma).
-3. Cuando termine, en el **servidor**: *Networking* (Redes) → *Selected networks* → agregar la regla de firewall `0.0.0.0` a `255.255.255.255` y guardar. Así Render puede entrar.
-4. En la **base**: *Connection strings* → copiar la cadena **ADO.NET** y cambiar `{your_password}` por la contraseña.
+1. Crear la cuenta gratis (solo pide el correo y un código que llega ahí).
+2. **New database** → **Free** → **SQL Server 2025**, intercalación `Modern_Spanish_CI_AS` → datacenter **EU** → **Create Database**.
+3. En la base, pestaña **Remote access** → **Enabled**. Anotar el servidor (`dbXXXXX.public.databaseasp.net`), el usuario y la contraseña.
 
 No hace falta correr el script: la app crea las 12 tablas, los triggers, los datos y las vistas la primera vez que se conecta.
 
-### 2. Crear el servicio en Render
+### 2. El servicio en Render
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/TKDKEN14/pulperia-la-esperanza)
 
-1. Tocar el botón de arriba (o en Render: *New* → *Blueprint* → este repositorio).
-2. Render pide la variable `CADENA_CONEXION`: pegar la cadena ADO.NET de Azure.
-3. *Deploy*. Cuando diga *Live*, abrir la dirección `https://pulperia-la-esperanza-xxxx.onrender.com`.
+El botón crea el servicio con `render.yaml` (región Frankfurt, cerca de la base) y pide dos variables:
 
-La contraseña también puede ir aparte: la cadena sin `Password=...` en `CADENA_CONEXION` y la contraseña sola en la variable `CLAVE_BD`.
+| Variable | Valor |
+|---|---|
+| `CADENA_CONEXION` | `Server=dbXXXXX.public.databaseasp.net,1433;Initial Catalog=dbXXXXX;User ID=dbXXXXX;` |
+| `CLAVE_BD` | la contraseña de la base (no va en la cadena ni en GitHub) |
 
-El plan gratis de Render se duerme después de 15 minutos sin visitas y tarda cerca de un minuto en despertar. La base gratis de Azure también se pausa sola; si al entrar sale "se está despertando", esperar un minuto y recargar. Antes de presentar, abrir la página unos minutos antes.
+El plan gratis de Render se duerme después de 15 minutos sin visitas y tarda cerca de un minuto en despertar. Antes de presentar, abrir la página unos minutos antes.
+
+### Otra opción: Azure SQL Database
+
+Azure también tiene SQL Server gratis ([aka.ms/azuresqlhub](https://aka.ms/azuresqlhub) → **Start free**, autenticación SQL, regla de firewall `0.0.0.0` a `255.255.255.255`). En `CADENA_CONEXION` va la cadena ADO.NET de Azure; la contraseña puede ir en la cadena o en `CLAVE_BD`.
 
 ## Correrla en la computadora (SQL Server Express)
 
@@ -73,6 +79,8 @@ Se abre el navegador en `http://localhost:8080`. Sin configuración usa `localho
 ```
 Server=localhost\SQLEXPRESS;Database=pulperia_la_esperanza;User ID=sa;Password=MiClave
 ```
+
+Con la cadena de MonsterASP (y `Password=` al final) la app de la computadora usa la misma base que la de internet.
 
 ## Cómo está hecha
 
