@@ -1,74 +1,25 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icono, alerta_error %}
-{% block titulo %}Cuaderno de fiados{% endblock %}
 {% block contenido %}
-<div class="encabezado">
-  <div>
-    <h1>Cuaderno de fiados</h1>
-    <p>Quién debe y cuánto. El saldo lo calcula la vista <code>vista_saldo_clientes</code>: lo fiado menos lo abonado.</p>
-  </div>
-</div>
-
-<div class="columnas">
-  <section class="cuaderno" aria-label="Clientes que deben">
-    <h2>Deben a la pulpería</h2>
-    {% if deudores %}
-    <ol>
-      {% for d in deudores %}
-      <li class="renglon">
-        <span class="quien-debe">{{ d.nombre }}</span>
-        <span class="puntos" aria-hidden="true"></span>
-        <span class="debe">{{ d.saldo_pendiente|lempiras }}</span>
-        <a class="abonar" href="{{ url_for('abonos.cuaderno', cliente=d.id_cliente) }}#formulario-abono">Abonar</a>
-      </li>
-      {% endfor %}
-    </ol>
-    {% else %}
-    <p class="vacio">Nadie debe nada. Cuaderno al día.</p>
-    {% endif %}
-  </section>
-
-  <form class="panel" method="post" action="{{ url_for('abonos.registrar') }}" id="formulario-abono">
-    <h2>Registrar abono</h2>
-    {{ alerta_error(error) }}
-    {% if deudores %}
-    <label class="campo"><span>Cliente</span>
-      <select name="cliente" required data-saldos>
-        <option value="">Elija un cliente</option>
-        {% for d in deudores %}
-        <option value="{{ d.id_cliente }}" data-saldo="{{ d.saldo_pendiente }}" {% if d.id_cliente == form.cliente %}selected{% endif %}>{{ d.nombre }}, debe {{ d.saldo_pendiente|lempiras }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <div class="dos">
-      <label class="campo"><span>Monto (L)</span>
-        <input name="monto" type="number" min="0.01" step="0.01" value="{{ form.monto }}" required inputmode="decimal">
-      </label>
-      <label class="campo"><span>Fecha</span>
-        <input name="fecha" type="date" value="{{ form.fecha }}" max="{{ hoy }}" required>
-      </label>
-    </div>
-    <button class="boton" type="submit">{{ icono('hand-coins') }}Registrar abono</button>
-    <p class="ayuda">El abono no puede ser mayor que lo que el cliente debe.</p>
-    {% else %}
-    <p class="vacio">No hay a quién cobrarle.</p>
-    {% endif %}
-  </form>
-</div>
-
-<section class="panel" style="margin-top:20px">
-  <h2>Abonos registrados</h2>
-  {% if historial %}
-  <div class="desplazable">
-  <table class="tabla">
-    <thead><tr><th>Abono</th><th>Fecha</th><th>Cliente</th><th>Registrado por</th><th class="num">Monto</th></tr></thead>
-    <tbody>
-    {% for a in historial %}
-      <tr><td>#{{ a.id_abono }}</td><td>{{ a.fecha|fecha }}</td><td>{{ a.cliente }}</td><td>{{ a.registrado_por }}</td><td class="num">{{ a.monto|lempiras }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  {% else %}<p class="vacio">Todavía no hay abonos.</p>{% endif %}
-</section>
+<h1>Abonos</h1>
+{% if deudores %}
+<form class="caja" method="post">
+  <label>Cliente
+    <select name="cliente">
+      {% for c in deudores %}<option value="{{ c.id_cliente }}">{{ c.nombre }} (debe {{ saldos[c.id_cliente] | lempiras }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Monto (L) <input name="monto" type="number" min="0.01" step="0.01" required></label>
+  <button>Guardar abono</button>
+</form>
+{% else %}
+<p>Ningún cliente debe. Las deudas salen de las ventas al crédito.</p>
+{% endif %}
+<table>
+  <tr><th>Abono</th><th>Fecha</th><th>Cliente</th><th>Monto</th></tr>
+  {% for a in abonos %}
+  <tr><td>#{{ a.id_abono }}</td><td>{{ a.fecha.strftime('%d/%m/%Y') }}</td><td>{{ a.cliente }}</td><td>{{ a.monto | lempiras }}</td></tr>
+  {% else %}
+  <tr><td colspan="4">Todavía no hay abonos.</td></tr>
+  {% endfor %}
+</table>
 {% endblock %}

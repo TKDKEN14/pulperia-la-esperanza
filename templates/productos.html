@@ -1,36 +1,35 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icono, filtro, estado %}
-{% block titulo %}Productos{% endblock %}
 {% block contenido %}
-<div class="encabezado">
-  <div>
-    <h1>Productos</h1>
-    <p>La existencia no se escribe a mano: sube con las compras y baja con las ventas, por los triggers.</p>
-  </div>
-  {% if es_admin %}<div class="acciones"><a class="boton" href="{{ url_for('productos.nuevo') }}">{{ icono('plus') }}Nuevo producto</a></div>{% endif %}
-</div>
-<section class="panel">
-  {{ filtro('#tabla-productos', 'Buscar por producto o categoría') }}
-  <div class="desplazable">
-  <table class="tabla" id="tabla-productos">
-    <thead><tr><th>Producto</th><th>Categoría</th><th>Unidad</th><th class="num">Precio de compra</th><th class="num">Precio de venta</th>
-      <th class="num">Existencia</th><th class="num">Mínimo</th><th>Estado</th>{% if es_admin %}<th></th>{% endif %}</tr></thead>
-    <tbody>
-    {% for p in productos %}
-      <tr>
-        <td>{{ p.nombre }}</td>
-        <td>{{ p.categoria }}</td>
-        <td>{{ p.unidad_medida }}</td>
-        <td class="num">{{ p.precio_compra|lempiras }}</td>
-        <td class="num">{{ p.precio_venta|lempiras }}</td>
-        <td class="num">{% if p.existencia <= p.existencia_minima %}<span class="chapa baja" title="Por reponer">{{ p.existencia }}</span>{% else %}{{ p.existencia }}{% endif %}</td>
-        <td class="num">{{ p.existencia_minima }}</td>
-        <td>{{ estado(p.estado) }}</td>
-        {% if es_admin %}<td class="fin"><a href="{{ url_for('productos.editar', id_producto=p.id_producto) }}">Editar</a></td>{% endif %}
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-</section>
+<h1>Productos</h1>
+{% if categorias %}
+<form class="caja" method="post">
+  <label>Nombre <input name="nombre" required></label>
+  <label>Categoría
+    <select name="categoria">
+      {% for c in categorias %}<option value="{{ c.id_categoria }}">{{ c.nombre }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Unidad
+    <select name="unidad"><option>Unidad</option><option>Libra</option><option>Litro</option><option>Paquete</option></select>
+  </label>
+  <label>Precio de compra (L) <input name="precio_compra" type="number" min="0.01" step="0.01" required></label>
+  <label>Precio de venta (L) <input name="precio_venta" type="number" min="0.01" step="0.01" required></label>
+  <label>Existencia mínima <input name="existencia_minima" type="number" min="0" value="0" required></label>
+  <button>Guardar producto</button>
+</form>
+{% else %}
+<p>Primero agregue una <a href="{{ url_for('categorias') }}">categoría</a>.</p>
+{% endif %}
+<table>
+  <tr><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Compra</th><th>Venta</th><th>Existencia</th><th>Mínimo</th></tr>
+  {% for p in productos %}
+  <tr>
+    <td>{{ p.nombre }}</td><td>{{ p.categoria }}</td><td>{{ p.unidad_medida }}</td>
+    <td>{{ p.precio_compra | lempiras }}</td><td>{{ p.precio_venta | lempiras }}</td>
+    <td>{{ p.existencia }}</td><td>{{ p.existencia_minima }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">Todavía no hay productos.</td></tr>
+  {% endfor %}
+</table>
 {% endblock %}

@@ -1,7 +1,4 @@
-# Blueprint de Render: crea el servicio web de la Pulpería La Esperanza.
-# Las contraseñas NO van aquí: Render pide los valores al crear el servicio.
-#   CADENA_CONEXION: servidor, base y usuario de SQL Server (MonsterASP o Azure)
-#   CLAVE_BD:        la contraseña de la base
+# Render crea el servicio con esto. Las variables se llenan en Render (Environment).
 services:
   - type: web
     name: pulperia-la-esperanza
@@ -9,12 +6,13 @@ services:
     plan: free
     region: frankfurt
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --preload --workers 2 --threads 4 --timeout 120 --no-control-socket --bind 0.0.0.0:$PORT
-    healthCheckPath: /estado
+    startCommand: gunicorn app:app
     envVars:
-      - key: CADENA_CONEXION
+      - key: BD_SERVIDOR
+        sync: false
+      - key: BD_NOMBRE
+        sync: false
+      - key: BD_USUARIO
         sync: false
       - key: CLAVE_BD
         sync: false
-      - key: SECRET_KEY
-        generateValue: true

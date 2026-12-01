@@ -1,36 +1,22 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icono, filtro, estado %}
-{% block titulo %}Clientes{% endblock %}
 {% block contenido %}
-<div class="encabezado">
-  <div>
-    <h1>Clientes</h1>
-    <p>El saldo de cada cliente no se guarda: lo calcula la vista <code>vista_saldo_clientes</code>.</p>
-  </div>
-  <div class="acciones"><a class="boton" href="{{ url_for('clientes.nuevo') }}">{{ icono('plus') }}Nuevo cliente</a></div>
-</div>
-<section class="panel">
-  {{ filtro('#tabla-clientes', 'Buscar cliente') }}
-  <div class="desplazable">
-  <table class="tabla" id="tabla-clientes">
-    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th class="num">Límite de crédito</th><th class="num">Debe</th><th>Estado</th><th></th></tr></thead>
-    <tbody>
-    {% for c in clientes %}
-      <tr>
-        <td>{{ c.nombre }}</td>
-        <td>{{ c.telefono }}</td>
-        <td>{{ c.direccion }}</td>
-        <td class="num">{{ c.limite_credito|lempiras }}</td>
-        <td class="num">{% if c.saldo_pendiente > 0 %}<b>{{ c.saldo_pendiente|lempiras }}</b>{% else %}{{ c.saldo_pendiente|lempiras }}{% endif %}</td>
-        <td>{{ estado(c.estado) }}</td>
-        <td class="fin">
-          {% if c.saldo_pendiente > 0 %}<a href="{{ url_for('abonos.cuaderno', cliente=c.id_cliente) }}#formulario-abono">Abonar</a>&nbsp;&nbsp;{% endif %}
-          <a href="{{ url_for('clientes.editar', id_cliente=c.id_cliente) }}">Editar</a>
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-</section>
+<h1>Clientes</h1>
+<form class="caja" method="post">
+  <label>Nombre <input name="nombre" required></label>
+  <label>Teléfono <input name="telefono"></label>
+  <label>Dirección <input name="direccion"></label>
+  <label>Límite de crédito (L) <input name="limite_credito" type="number" min="0" step="0.01" value="0" required></label>
+  <button>Guardar cliente</button>
+</form>
+<table>
+  <tr><th>Cliente</th><th>Teléfono</th><th>Dirección</th><th>Límite de crédito</th><th>Debe</th></tr>
+  {% for c in clientes %}
+  <tr>
+    <td>{{ c.nombre }}</td><td>{{ c.telefono or '' }}</td><td>{{ c.direccion or '' }}</td>
+    <td>{{ c.limite_credito | lempiras }}</td><td>{{ saldos.get(c.id_cliente, 0) | lempiras }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Todavía no hay clientes.</td></tr>
+  {% endfor %}
+</table>
 {% endblock %}

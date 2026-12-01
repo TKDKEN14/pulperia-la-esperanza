@@ -1,62 +1,31 @@
-{% from "_macros.html" import icono %}<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titulo %}Pulpería La Esperanza{% endblock %} - Pulpería La Esperanza</title>
-<link rel="preload" href="{{ url_for('static', filename='fonts/big-shoulders-display-latin-800-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317355E'/%3E%3Ctext x='16' y='23' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='18' text-anchor='middle' fill='%23F4B400'%3ELE%3C/text%3E%3C/svg%3E">
+<title>Pulpería La Esperanza</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
 </head>
 <body>
-{% block cuerpo %}
-<div class="marco">
-  <aside class="lateral" id="lateral">
-    <a class="rotulo" href="{{ url_for('inicio.panel') }}"><small>Pulpería</small><strong>La Esperanza</strong></a>
-    <button class="menu-movil" type="button" aria-controls="lateral" aria-expanded="false" data-menu>{{ icono('menu') }}Menú</button>
-    <nav class="navegacion" aria-label="Secciones">
-      {% set secciones = [
-        ('inicio', 'inicio.panel', 'house', 'Inicio', False),
-        ('ventas', 'ventas.lista', 'shopping-cart', 'Ventas', False),
-        ('compras', 'compras.lista', 'truck', 'Compras', True),
-        ('abonos', 'abonos.cuaderno', 'notebook-pen', 'Cuaderno de fiados', False),
-        ('productos', 'productos.lista', 'package', 'Productos', False),
-        ('clientes', 'clientes.lista', 'users', 'Clientes', False),
-        ('proveedores', 'proveedores.lista', 'store', 'Proveedores', True),
-        ('categorias', 'categorias.lista', 'tags', 'Categorías', True),
-        ('usuarios', 'usuarios.lista', 'user-cog', 'Usuarios', True),
-        ('reportes', 'reportes.ver', 'chart-column', 'Reportes', False),
-        ('tablas', 'tablas.resumen', 'database', 'Base de datos', True),
-      ] %}
-      {% for clave, ruta, ico, nombre, admin in secciones %}
-        {% if not admin or es_admin %}
-          {% if clave == 'productos' or clave == 'reportes' %}<div class="separador" role="presentation"></div>{% endif %}
-          <a href="{{ url_for(ruta) }}" {% if menu == clave %}class="activo" aria-current="page"{% endif %}>{{ icono(ico) }}{{ nombre }}</a>
-        {% endif %}
-      {% endfor %}
-    </nav>
-    {% if usuario %}
-    <div class="quien">
-      <b>{{ usuario.nombre }}</b>
-      <span>{{ usuario.rol }}</span><br>
-      <a href="{{ url_for('sesion.salir') }}">{{ icono('log-out') }}Salir</a>
-    </div>
-    {% endif %}
-  </aside>
-  <main class="contenido" id="contenido">
-    {% block contenido %}{% endblock %}
-  </main>
-</div>
-{% endblock %}
-<div class="avisos" aria-live="polite" id="avisos">
-  {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
-  <div class="aviso {{ 'error' if categoria == 'error' else '' }}" data-aviso>
-    {{ icono('circle-check' if categoria != 'error' else 'circle-alert') }}<div>{{ mensaje }}</div>
-    <button type="button" aria-label="Cerrar aviso" data-cerrar>{{ icono('x') }}</button>
-  </div>
-  {% endfor %}
-</div>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
-{% block scripts %}{% endblock %}
+{% if session.usuario %}
+<header>
+  <a class="marca" href="{{ url_for('ventas') }}">Pulpería <b>La Esperanza</b></a>
+  <nav>
+    <a href="{{ url_for('ventas') }}">Ventas</a>
+    <a href="{{ url_for('compras') }}">Compras</a>
+    <a href="{{ url_for('abonos') }}">Abonos</a>
+    <a href="{{ url_for('productos') }}">Productos</a>
+    <a href="{{ url_for('categorias') }}">Categorías</a>
+    <a href="{{ url_for('proveedores') }}">Proveedores</a>
+    <a href="{{ url_for('clientes') }}">Clientes</a>
+    <a href="{{ url_for('reportes') }}">Reportes</a>
+    <a href="{{ url_for('salir') }}">Salir</a>
+  </nav>
+</header>
+{% endif %}
+<main>
+  {% for mensaje in get_flashed_messages() %}<p class="aviso">{{ mensaje }}</p>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
 </body>
 </html>

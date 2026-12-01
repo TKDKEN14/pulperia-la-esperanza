@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenido %}
+<form class="caja entrar" method="post">
+  <h1>Pulpería La Esperanza</h1>
+  <label>Usuario <input name="usuario" required autofocus></label>
+  <label>Contraseña <input name="clave" type="password" required></label>
+  <button>Entrar</button>
+  <p class="nota">Usuario de prueba: admin / admin123</p>
+</form>
+{% endblock %}

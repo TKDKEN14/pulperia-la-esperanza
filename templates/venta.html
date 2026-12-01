@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Venta #{{ venta.id_venta }}</h1>
+<p>
+  Fecha: {{ venta.fecha_hora.strftime('%d/%m/%Y %H:%M') }}<br>
+  Forma de pago: {{ venta.metodo_pago }}<br>
+  {% if venta.cliente %}Cliente: {{ venta.cliente }}<br>{% endif %}
+  Atendió: {{ venta.usuario }}
+</p>
+<table>
+  <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
+  {% for d in detalle %}
+  <tr><td>{{ d.nombre }}</td><td>{{ d.cantidad }}</td><td>{{ d.precio_unitario | lempiras }}</td><td>{{ d.subtotal | lempiras }}</td></tr>
+  {% endfor %}
+  <tr class="total"><td colspan="3">Total</td><td>{{ total | lempiras }}</td></tr>
+</table>
+<p><a href="{{ url_for('ventas') }}">Volver a ventas</a></p>
+{% endblock %}

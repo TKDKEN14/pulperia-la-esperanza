@@ -1,13 +1,4 @@
-# Python
 __pycache__/
-*.pyc
 .venv/
 venv/
-
-# Datos privados: la cadena de conexión con la contraseña nunca se sube a GitHub
-conexion.txt
 .env
-
-# Sistema
-.DS_Store
-Thumbs.db
