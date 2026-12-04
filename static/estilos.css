@@ -68,3 +68,12 @@ td select, td input { width: 100%; min-width: 0; }
 .total td { font-weight: 700; border-top: 2px solid #1f2a40; }
 
 pre { background: #102340; color: #e3ecf8; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+
+/* Botones de eliminar y de activar o inactivar */
+.acciones form { display: inline-block; margin: 2px 4px 2px 0; }
+button.chico { padding: 5px 10px; font-size: 14px; }
+button.peligro { background: #c0392b; }
+button.peligro:hover { background: #962d22; }
+button.gris { background: #5b6472; }
+button.gris:hover { background: #434a55; }
+.inactivo td { color: #6b7280; }

@@ -12,11 +12,12 @@
   <button>Guardar proveedor</button>
 </form>
 <table>
-  <tr><th>Proveedor</th><th>Teléfono</th><th>Dirección</th><th>Surte</th></tr>
+  <tr><th>Proveedor</th><th>Teléfono</th><th>Dirección</th><th>Surte</th><th>Estado</th><th></th></tr>
   {% for p in proveedores %}
-  <tr><td>{{ p.nombre }}</td><td>{{ p.telefono or '' }}</td><td>{{ p.direccion or '' }}</td><td>{{ p.categorias | join(', ') }}</td></tr>
+  <tr{% if p.estado != 'Activo' %} class="inactivo"{% endif %}><td>{{ p.nombre }}</td><td>{{ p.telefono or '' }}</td><td>{{ p.direccion or '' }}</td><td>{{ p.categorias | join(', ') }}</td><td>{{ p.estado }}</td>
+  <td class="acciones"><form method="post" action="{{ url_for('estado_proveedor', id_proveedor=p.id_proveedor) }}"><button class="chico gris">{{ 'Inactivar' if p.estado == 'Activo' else 'Activar' }}</button></form><form method="post" action="{{ url_for('eliminar_proveedor', id_proveedor=p.id_proveedor) }}" onsubmit="return confirm('¿Eliminar este proveedor?')"><button class="chico peligro">Eliminar</button></form></td></tr>
   {% else %}
-  <tr><td colspan="4">Todavía no hay proveedores.</td></tr>
+  <tr><td colspan="6">Todavía no hay proveedores.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

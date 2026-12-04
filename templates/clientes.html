@@ -9,14 +9,15 @@
   <button>Guardar cliente</button>
 </form>
 <table>
-  <tr><th>Cliente</th><th>Teléfono</th><th>Dirección</th><th>Límite de crédito</th><th>Debe</th></tr>
+  <tr><th>Cliente</th><th>Teléfono</th><th>Dirección</th><th>Límite de crédito</th><th>Debe</th><th>Estado</th><th></th></tr>
   {% for c in clientes %}
-  <tr>
+  <tr{% if c.estado != 'Activo' %} class="inactivo"{% endif %}>
     <td>{{ c.nombre }}</td><td>{{ c.telefono or '' }}</td><td>{{ c.direccion or '' }}</td>
-    <td>{{ c.limite_credito | lempiras }}</td><td>{{ saldos.get(c.id_cliente, 0) | lempiras }}</td>
+    <td>{{ c.limite_credito | lempiras }}</td><td>{{ saldos.get(c.id_cliente, 0) | lempiras }}</td><td>{{ c.estado }}</td>
+    <td class="acciones"><form method="post" action="{{ url_for('estado_cliente', id_cliente=c.id_cliente) }}"><button class="chico gris">{{ 'Inactivar' if c.estado == 'Activo' else 'Activar' }}</button></form><form method="post" action="{{ url_for('eliminar_cliente', id_cliente=c.id_cliente) }}" onsubmit="return confirm('¿Eliminar este cliente?')"><button class="chico peligro">Eliminar</button></form></td>
   </tr>
   {% else %}
-  <tr><td colspan="5">Todavía no hay clientes.</td></tr>
+  <tr><td colspan="7">Todavía no hay clientes.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

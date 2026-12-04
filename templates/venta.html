@@ -15,4 +15,5 @@
   <tr class="total"><td colspan="3">Total</td><td>{{ total | lempiras }}</td></tr>
 </table>
 <p><a href="{{ url_for('ventas') }}">Volver a ventas</a></p>
+<form method="post" action="{{ url_for('eliminar_venta', id_venta=venta.id_venta) }}" onsubmit="return confirm('¿Eliminar esta venta? La existencia regresa.')"><button class="peligro">Eliminar venta</button></form>
 {% endblock %}

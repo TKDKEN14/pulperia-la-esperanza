@@ -7,11 +7,12 @@
   <button>Guardar categoría</button>
 </form>
 <table>
-  <tr><th>Categoría</th><th>Descripción</th></tr>
+  <tr><th>Categoría</th><th>Descripción</th><th></th></tr>
   {% for c in categorias %}
-  <tr><td>{{ c.nombre }}</td><td>{{ c.descripcion or '' }}</td></tr>
+  <tr><td>{{ c.nombre }}</td><td>{{ c.descripcion or '' }}</td>
+  <td class="acciones"><form method="post" action="{{ url_for('eliminar_categoria', id_categoria=c.id_categoria) }}" onsubmit="return confirm('¿Eliminar esta categoría?')"><button class="chico peligro">Eliminar</button></form></td></tr>
   {% else %}
-  <tr><td colspan="2">Todavía no hay categorías.</td></tr>
+  <tr><td colspan="3">Todavía no hay categorías.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

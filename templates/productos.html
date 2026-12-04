@@ -21,15 +21,16 @@
 <p>Primero agregue una <a href="{{ url_for('categorias') }}">categoría</a>.</p>
 {% endif %}
 <table>
-  <tr><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Compra</th><th>Venta</th><th>Existencia</th><th>Mínimo</th></tr>
+  <tr><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Compra</th><th>Venta</th><th>Existencia</th><th>Mínimo</th><th>Estado</th><th></th></tr>
   {% for p in productos %}
-  <tr>
+  <tr{% if p.estado != 'Activo' %} class="inactivo"{% endif %}>
     <td>{{ p.nombre }}</td><td>{{ p.categoria }}</td><td>{{ p.unidad_medida }}</td>
     <td>{{ p.precio_compra | lempiras }}</td><td>{{ p.precio_venta | lempiras }}</td>
-    <td>{{ p.existencia }}</td><td>{{ p.existencia_minima }}</td>
+    <td>{{ p.existencia }}</td><td>{{ p.existencia_minima }}</td><td>{{ p.estado }}</td>
+    <td class="acciones"><form method="post" action="{{ url_for('estado_producto', id_producto=p.id_producto) }}"><button class="chico gris">{{ 'Inactivar' if p.estado == 'Activo' else 'Activar' }}</button></form><form method="post" action="{{ url_for('eliminar_producto', id_producto=p.id_producto) }}" onsubmit="return confirm('¿Eliminar este producto?')"><button class="chico peligro">Eliminar</button></form></td>
   </tr>
   {% else %}
-  <tr><td colspan="7">Todavía no hay productos.</td></tr>
+  <tr><td colspan="9">Todavía no hay productos.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

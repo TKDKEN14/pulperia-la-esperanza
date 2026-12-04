@@ -15,11 +15,12 @@
 <p>Ningún cliente debe. Las deudas salen de las ventas al crédito.</p>
 {% endif %}
 <table>
-  <tr><th>Abono</th><th>Fecha</th><th>Cliente</th><th>Monto</th></tr>
+  <tr><th>Abono</th><th>Fecha</th><th>Cliente</th><th>Monto</th><th></th></tr>
   {% for a in abonos %}
-  <tr><td>#{{ a.id_abono }}</td><td>{{ a.fecha.strftime('%d/%m/%Y') }}</td><td>{{ a.cliente }}</td><td>{{ a.monto | lempiras }}</td></tr>
+  <tr><td>#{{ a.id_abono }}</td><td>{{ a.fecha.strftime('%d/%m/%Y') }}</td><td>{{ a.cliente }}</td><td>{{ a.monto | lempiras }}</td>
+  <td class="acciones"><form method="post" action="{{ url_for('eliminar_abono', id_abono=a.id_abono) }}" onsubmit="return confirm('¿Eliminar el abono #{{ a.id_abono }}? Lo que debe el cliente vuelve a subir.')"><button class="chico peligro">Eliminar</button></form></td></tr>
   {% else %}
-  <tr><td colspan="4">Todavía no hay abonos.</td></tr>
+  <tr><td colspan="5">Todavía no hay abonos.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

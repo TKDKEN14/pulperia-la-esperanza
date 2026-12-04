@@ -446,5 +446,143 @@ def reportes():
     return render_template("reportes.html", reportes=resultados)
 
 
+# ---------------------------------------------------------------------
+# Eliminar
+# ON DELETE CASCADE: al borrar una venta o una compra se borra su detalle, y al borrar
+#   un proveedor o una categoría se borran sus filas de proveedor_categoria.
+# ON DELETE NO ACTION: SQL Server no deja borrar un producto, cliente, proveedor o
+#   categoría que ya tiene historial. Esos se pueden marcar como inactivos.
+# ---------------------------------------------------------------------
+
+def choca_con_una_regla(error):
+    """True si SQL Server rechazó el cambio por una llave foránea o un CHECK (error 547)."""
+    texto = str(error)
+    return any(clave in texto for clave in ("547", "REFERENCE", "FOREIGN KEY", "CHECK"))
+
+
+@app.route("/ventas/<int:id_venta>/eliminar", methods=["POST"])
+def eliminar_venta(id_venta):
+    venta = bd.consultar("SELECT id_cliente FROM venta WHERE id_venta = %(id)s", {"id": id_venta})
+    if not venta:
+        return redirect(url_for("ventas"))
+    detalle = bd.consultar("SELECT id_producto, cantidad, precio_unitario FROM detalle_venta "
+                           "WHERE id_venta = %(id)s", {"id": id_venta})
+    cliente = venta[0]["id_cliente"]
+    total = sum(d["cantidad"] * d["precio_unitario"] for d in detalle)
+    if cliente and saldos_de_clientes().get(cliente, 0) < total:
+        flash(f"No se puede eliminar la venta #{id_venta}: el cliente ya abonó parte de ese fiado. "
+              "Primero elimine sus abonos.")
+        return redirect(url_for("ver_venta", id_venta=id_venta))
+
+    # En una transacción: la existencia regresa y se borra la venta (su detalle se borra por CASCADE).
+    with bd.conectar() as con:
+        cursor = con.cursor()
+        for d in detalle:
+            cursor.execute("UPDATE producto SET existencia = existencia + %(cantidad)s "
+                           "WHERE id_producto = %(producto)s", {"cantidad": d["cantidad"], "producto": d["id_producto"]})
+        cursor.execute("DELETE FROM venta WHERE id_venta = %(id)s", {"id": id_venta})
+        con.commit()
+    flash(f"Venta #{id_venta} eliminada. Su detalle se borró con ella (ON DELETE CASCADE) y la existencia regresó.")
+    return redirect(url_for("ventas"))
+
+
+@app.route("/compras/<int:id_compra>/eliminar", methods=["POST"])
+def eliminar_compra(id_compra):
+    detalle = bd.consultar("SELECT id_producto, cantidad FROM detalle_compra WHERE id_compra = %(id)s",
+                           {"id": id_compra})
+    try:
+        # En una transacción: la existencia baja y se borra la compra (su detalle se borra por CASCADE).
+        # Si ya se vendió esa mercadería, la existencia quedaría negativa: el CHECK lo impide y no se guarda nada.
+        with bd.conectar() as con:
+            cursor = con.cursor()
+            for d in detalle:
+                cursor.execute("UPDATE producto SET existencia = existencia - %(cantidad)s "
+                               "WHERE id_producto = %(producto)s", {"cantidad": d["cantidad"], "producto": d["id_producto"]})
+            cursor.execute("DELETE FROM compra WHERE id_compra = %(id)s", {"id": id_compra})
+            con.commit()
+    except Exception as error:
+        if not choca_con_una_regla(error):
+            raise
+        flash(f"No se puede eliminar la compra #{id_compra}: ya se vendió parte de esa mercadería y la existencia "
+              "quedaría negativa (CHECK). No se borró nada (ROLLBACK).")
+        return redirect(url_for("compras"))
+    flash(f"Compra #{id_compra} eliminada. Su detalle se borró con ella (ON DELETE CASCADE) y la existencia bajó.")
+    return redirect(url_for("compras"))
+
+
+@app.route("/abonos/<int:id_abono>/eliminar", methods=["POST"])
+def eliminar_abono(id_abono):
+    bd.ejecutar("DELETE FROM abono WHERE id_abono = %(id)s", {"id": id_abono})
+    flash(f"Abono #{id_abono} eliminado. Lo que debe el cliente volvió a subir.")
+    return redirect(url_for("abonos"))
+
+
+def borrar_de_catalogo(tabla, llave, id_fila, que_lo_impide, se_borra_con_el=""):
+    """Intenta el DELETE. Si una llave foránea con NO ACTION lo impide, avisa por qué."""
+    try:
+        bd.ejecutar(f"DELETE FROM {tabla} WHERE {llave} = %(id)s", {"id": id_fila})
+    except Exception as error:
+        if not choca_con_una_regla(error):
+            raise
+        flash(f"No se puede eliminar: {que_lo_impide}. La llave foránea (ON DELETE NO ACTION) protege ese historial.")
+        return
+    flash("Eliminado." + se_borra_con_el)
+
+
+def cambiar_estado(tabla, llave, id_fila):
+    bd.ejecutar(f"UPDATE {tabla} SET estado = CASE WHEN estado = 'Activo' THEN 'Inactivo' ELSE 'Activo' END "
+                f"WHERE {llave} = %(id)s", {"id": id_fila})
+
+
+@app.route("/productos/<int:id_producto>/eliminar", methods=["POST"])
+def eliminar_producto(id_producto):
+    borrar_de_catalogo("producto", "id_producto", id_producto,
+                       "el producto ya tiene ventas o compras. Puede marcarlo como inactivo")
+    return redirect(url_for("productos"))
+
+
+@app.route("/productos/<int:id_producto>/estado", methods=["POST"])
+def estado_producto(id_producto):
+    cambiar_estado("producto", "id_producto", id_producto)
+    flash("Se cambió el estado del producto. Los inactivos no aparecen al vender.")
+    return redirect(url_for("productos"))
+
+
+@app.route("/clientes/<int:id_cliente>/eliminar", methods=["POST"])
+def eliminar_cliente(id_cliente):
+    borrar_de_catalogo("cliente", "id_cliente", id_cliente,
+                       "el cliente ya tiene ventas o abonos. Puede marcarlo como inactivo")
+    return redirect(url_for("clientes"))
+
+
+@app.route("/clientes/<int:id_cliente>/estado", methods=["POST"])
+def estado_cliente(id_cliente):
+    cambiar_estado("cliente", "id_cliente", id_cliente)
+    flash("Se cambió el estado del cliente. Los inactivos no aparecen al vender al crédito.")
+    return redirect(url_for("clientes"))
+
+
+@app.route("/proveedores/<int:id_proveedor>/eliminar", methods=["POST"])
+def eliminar_proveedor(id_proveedor):
+    borrar_de_catalogo("proveedor", "id_proveedor", id_proveedor,
+                       "el proveedor ya tiene compras. Puede marcarlo como inactivo",
+                       " Sus categorías en proveedor_categoria se borraron con él (ON DELETE CASCADE).")
+    return redirect(url_for("proveedores"))
+
+
+@app.route("/proveedores/<int:id_proveedor>/estado", methods=["POST"])
+def estado_proveedor(id_proveedor):
+    cambiar_estado("proveedor", "id_proveedor", id_proveedor)
+    flash("Se cambió el estado del proveedor. Los inactivos no aparecen al comprar.")
+    return redirect(url_for("proveedores"))
+
+
+@app.route("/categorias/<int:id_categoria>/eliminar", methods=["POST"])
+def eliminar_categoria(id_categoria):
+    borrar_de_catalogo("categoria", "id_categoria", id_categoria, "la categoría todavía tiene productos",
+                       " También se quitó de los proveedores que la surtían (ON DELETE CASCADE).")
+    return redirect(url_for("categorias"))
+
+
 if __name__ == "__main__":
     app.run(port=int(os.environ.get("PORT", 8080)), debug=True)
